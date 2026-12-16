@@ -30,5 +30,6 @@
 <img width="2560" height="1600" alt="image" src="https://github.com/user-attachments/assets/222f913d-d8ca-480d-856e-1f9acb517154" />
 
 # depth testing and z fighting
+<img width="2560" height="1600" alt="image" src="https://github.com/user-attachments/assets/6fb89e3d-9594-4091-8fd6-b63891e6d021" />
 <img width="2560" height="1600" alt="image" src="https://github.com/user-attachments/assets/e30f2a63-a941-4023-aee2-ca56ca965a10" />
 
