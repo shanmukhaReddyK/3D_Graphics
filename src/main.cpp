@@ -7,6 +7,7 @@
 #include <iostream>
 
 #include "camera.h"
+#include "model.h"
 #include "glm/detail/func_trigonometric.hpp"
 #include "glm/detail/type_vec.hpp"
 #include "shader.h"
@@ -153,7 +154,6 @@ int main() {
       glm::vec3(-4.0f, 2.0f, -12.0f), glm::vec3(0.0f, 0.0f, -3.0f)};
 
   unsigned int VBO, cubeVAO;
-  glGenVertexArrays(1, &cubeVAO);
   glGenBuffers(1, &VBO);
 
   glBindBuffer(GL_ARRAY_BUFFER, VBO);
@@ -184,14 +184,10 @@ int main() {
   glEnableVertexAttribArray(0);
 
   unsigned int diffuseMap = loadTexture("../resources/textures/container2.png");
-  unsigned int specularMap =
-      loadTexture("../resources/textures/container2_specular_realistic.png");
+  unsigned int specularMap = loadTexture("../resources/textures/container2_specular_realistic.png");
 
   // shader configuration
   // --------------------
-  lightingShader.use();
-  lightingShader.setInt("material.diffuse", 0);
-  lightingShader.setInt("material.specular", 1);
 
   /*
    Here we set all the uniforms for the 5/6 types of lights we have. We have to
@@ -258,6 +254,9 @@ int main() {
   float pointLight3_constant = 1.0f;
   float pointLight3_linear = 0.09f;
   float pointLight3_quadratic = 0.032f;
+
+  stbi_set_flip_vertically_on_load(true);
+  Model ourModel("../resources/objects/backpack/backpack.obj");
 
   while (!glfwWindowShouldClose(window)) {
     // per-frame time logic
@@ -508,20 +507,26 @@ int main() {
     glActiveTexture(GL_TEXTURE1);
     glBindTexture(GL_TEXTURE_2D, specularMap);
 
-    // render the cube
-    glBindVertexArray(cubeVAO);
-    for (unsigned int i = 0; i < 10; i++) {
-      // calculate the model matrix for each object and pass it to shader before
-      // drawing
-      glm::mat4 model = glm::mat4(1.0f);
-      model = glm::translate(model, cubePositions[i]);
-      float angle = 20.0f * i;
-      model =
-          glm::rotate(model, glm::radians(angle), glm::vec3(1.0f, 0.3f, 0.5f));
-      lightingShader.setMat4("model", model);
+    // // render the cube
+    // glBindVertexArray(cubeVAO);
+    // for (unsigned int i = 0; i < 10; i++) {
+    //   // calculate the model matrix for each object and pass it to shader before
+    //   // drawing
+    //   glm::mat4 model = glm::mat4(1.0f);
+    //   model = glm::translate(model, cubePositions[i]);
+    //   float angle = 20.0f * i;
+    //   model =
+    //       glm::rotate(model, glm::radians(angle), glm::vec3(1.0f, 0.3f, 0.5f));
+    //   lightingShader.setMat4("model", model);
+    //
+    //   glDrawArrays(GL_TRIANGLES, 0, 36);
+    // }
 
-      glDrawArrays(GL_TRIANGLES, 0, 36);
-    }
+    model = glm::mat4(1.0f);
+    model = glm::translate(model, glm::vec3(0.0f, 0.0f, 0.0f)); // translate it down so it's at the center of the scene
+    model = glm::scale(model, glm::vec3(1.0f, 1.0f, 1.0f));	// it's a bit too big for our scene, so scale it down
+    lightingShader.setMat4("model", model);
+    ourModel.Draw(lightingShader);
 
     // also draw the lamp object(s)
     lightCubeShader.use();
